@@ -1,6 +1,7 @@
 import { PARTIES } from './parties_data';
 import { renderParliamentaryChart, renderFullPage, ChartData } from './chart';
 import { initWasm, Resvg } from '@resvg/resvg-wasm';
+import { fontData } from './assets/font_data';
 // @ts-ignore
 import resvgWasm from '../node_modules/@resvg/resvg-wasm/index_bg.wasm';
 
@@ -16,23 +17,22 @@ async function ensureWasm() {
             console.log("Initializing WASM...");
             await initWasm(resvgWasm);
             console.log("WASM initialized.");
+
+            // Load bundled font
+            try {
+                const binString = atob(fontData);
+                const bytes = new Uint8Array(binString.length);
+                for (let i = 0; i < binString.length; i++) {
+                    bytes[i] = binString.charCodeAt(i);
+                }
+                thaiFont = bytes;
+                console.log(`Thai font loaded from bundle: ${thaiFont.length} bytes`);
+            } catch (e) {
+                console.error("Error decoding bundled font:", e);
+            }
         })();
     }
     await wasmInitPromise;
-
-    if (!thaiFont) {
-        console.log("Loading Thai font...");
-        try {
-            // Use the correct Noto Sans Thai variable font URL
-            const fontUrl = 'https://github.com/google/fonts/raw/main/ofl/notosansthai/NotoSansThai%5Bwdth%2Cwght%5D.ttf';
-            const fontResp = await fetch(fontUrl);
-            if (!fontResp.ok) throw new Error(`Font download failed: ${fontResp.status}`);
-            thaiFont = new Uint8Array(await fontResp.arrayBuffer());
-            console.log(`Thai font loaded: ${thaiFont.length} bytes`);
-        } catch (e) {
-            console.error("Error loading font:", e);
-        }
-    }
 }
 
 export default {
@@ -252,14 +252,7 @@ function renderOGImage(url: URL): Response {
         return new Response("No data", { status: 400 });
     }
 
-    let fontBase64 = "";
-    if (thaiFont) {
-        // Efficient way to convert Uint8Array to base64 in Worker
-        const binString = Array.from(thaiFont, (byte) => String.fromCharCode(byte)).join("");
-        fontBase64 = btoa(binString);
-    }
-
-    const svg = renderParliamentaryChart(chartData, true, fontBase64);
+    const svg = renderParliamentaryChart(chartData, true, fontData);
 
     const resvg = new Resvg(svg, {
         fitTo: {

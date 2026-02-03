@@ -6,8 +6,20 @@ export interface ChartData {
 
 export function renderParliamentaryChart(data: ChartData[], includeLegend = false, fontBase64?: string): string {
     const TOTAL_SEATS = 500;
-    const centerX = 260;
-    const centerY = 280;
+
+    // Adjust dimensions for OG image (1200x630) vs regular (520x310)
+    let svgWidth = 520;
+    let svgHeight = 310;
+    let centerX = 260;
+    let centerY = 280;
+
+    if (includeLegend) {
+        svgWidth = 1200;
+        svgHeight = 630;
+        centerX = 600;
+        centerY = 380;
+    }
+
     const rows = [
         { radius: 100, seats: 30 },
         { radius: 115, seats: 34 },
@@ -70,7 +82,6 @@ export function renderParliamentaryChart(data: ChartData[], includeLegend = fals
     });
 
     let legendElements = "";
-    let svgHeight = 310;
     let styleBlock = "";
 
     if (fontBase64) {
@@ -85,22 +96,22 @@ export function renderParliamentaryChart(data: ChartData[], includeLegend = fals
         `;
     }
     if (includeLegend) {
-        svgHeight = 550;
-        const legendXStart = 40;
-        const legendYStart = 350;
-        const colWidth = 220;
-        const rowHeight = 35;
+        const legendXStart = 100;
+        const legendYStart = 450;
+        const colWidth = 260;
+        const rowHeight = 40;
+        const maxCols = 4;
 
         data.forEach((item, idx) => {
             if (item.value > 0) {
-                const col = idx % 2;
-                const row = Math.floor(idx / 2);
+                const col = idx % maxCols;
+                const row = Math.floor(idx / maxCols);
                 const x = legendXStart + (col * colWidth);
                 const y = legendYStart + (row * rowHeight);
 
                 legendElements += `
-                  <rect x="${x}" y="${y}" width="16" height="16" rx="4" fill="${item.color}" />
-                  <text x="${x + 24}" y="${y + 13}" font-size="14" font-weight="600" fill="#1E293B">
+                  <rect x="${x}" y="${y}" width="20" height="20" rx="6" fill="${item.color}" />
+                  <text x="${x + 28}" y="${y + 15}" font-size="18" font-weight="600" fill="#1E293B">
                     ${item.label}: ${item.value}
                   </text>
                 `;
@@ -110,29 +121,26 @@ export function renderParliamentaryChart(data: ChartData[], includeLegend = fals
         const othersCount = TOTAL_SEATS - data.reduce((s, i) => s + i.value, 0);
         if (othersCount > 0) {
             const visibleDataLen = data.filter(i => i.value > 0).length;
-            const col = visibleDataLen % 2;
-            const row = Math.floor(visibleDataLen / 2);
+            const col = visibleDataLen % maxCols;
+            const row = Math.floor(visibleDataLen / maxCols);
             const x = legendXStart + (col * colWidth);
             const y = legendYStart + (row * rowHeight);
             legendElements += `
-              <rect x="${x}" y="${y}" width="16" height="16" rx="4" fill="#040506ff" />
-              <text x="${x + 24}" y="${y + 13}" font-size="14" font-weight="600" fill="#64748B">
-                อื่นๆ / ยังไม่ตัดสินใจ: ${othersCount}
+              <rect x="${x}" y="${y}" width="20" height="20" rx="6" fill="#040506ff" />
+              <text x="${x + 28}" y="${y + 15}" font-size="18" font-weight="600" fill="#64748B">
+                อื่นๆ: ${othersCount}
               </text>
             `;
         }
     }
 
     return `
-    <svg width="520" height="${svgHeight}" viewBox="0 0 520 ${svgHeight}" xmlns="http://www.w3.org/2000/svg">
+    <svg width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" xmlns="http://www.w3.org/2000/svg">
       ${styleBlock}
       <rect width="100%" height="100%" fill="#FFFFFF" />
-      <text x="260" y="40" font-size="20" font-weight="700" text-anchor="middle" fill="#0F172A">ผลการทำนายเลือกตั้ง 2566</text>
-      <text x="260" y="65" font-size="14" font-weight="500" text-anchor="middle" fill="#64748B">สภาผู้แทนราษฎร (500 ที่นั่ง)</text>
-
       <!-- Podium area -->
-      <path d="M 235 280 L 285 280 L 275 300 L 245 300 Z" fill="#94A3B8" />
-      <rect x="248" y="272" width="24" height="12" fill="#64748B" rx="2" />
+      <path d="M ${centerX - 25} ${centerY} L ${centerX + 25} ${centerY} L ${centerX + 15} ${centerY + 20} L ${centerX - 15} ${centerY + 20} Z" fill="#94A3B8" />
+      <rect x="${centerX - 12}" y="${centerY - 8}" width="24" height="12" fill="#64748B" rx="2" />
       
 ${seatElements}
 ${legendElements}

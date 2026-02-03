@@ -1,0 +1,6 @@
+name = "election-flare"
+main = "src/index.ts"
+compatibility_date = "2024-04-03"
+
+[observability]
+enabled = true

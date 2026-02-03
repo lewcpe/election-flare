@@ -1,0 +1,5 @@
+- cloudflare worker website which will will show pie chart of election prediction, the url represent count of each party in PARTIES.md. 
+- use localflare for development
+- root path is for creating new chart
+- /c?a=100,b=200 mean party a will get 100 representatives and party b got 200 representatives
+- the /c urls will show the chart and have og:image and twitter card to show the chart as preview

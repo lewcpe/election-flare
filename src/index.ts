@@ -97,7 +97,7 @@ function renderHome(): Response {
 </head>
 <body>
     <div class="container">
-        <h1>ทำนายผลเลือกตั้ง 2566</h1>
+        <h1>ทำนายผลเลือกตั้ง 2569</h1>
         <form id="predictionForm" action="/c" method="get">
             <div id="rowsContainer">
                 <!-- Initial row will be added by JS -->
@@ -321,7 +321,7 @@ function renderChart(url: URL): Response {
 
     const svg = renderParliamentaryChart(chartData);
     const description = chartData.map(d => `${d.label}: ${d.value}`).join(", ");
-    const html = renderFullPage("ทำนายผลเลือกตั้ง 2566", svg, description, url.toString(), chartData);
+    const html = renderFullPage("ทำนายผลเลือกตั้ง 2569", svg, description, url.toString(), chartData);
 
     return new Response(html, { headers: { "Content-Type": "text/html;charset=UTF-8" } });
 }

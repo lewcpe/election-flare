@@ -201,7 +201,7 @@ export function renderFullPage(title: string, svg: string, description: string, 
 </head>
 <body>
     <div class="container">
-        <h1>ผลการทำนายเลือกตั้ง 2566</h1>
+        <h1>ผลการทำนายเลือกตั้ง 2569</h1>
         <p class="desc">สภาผู้แทนราษฎร (500 ที่นั่ง)</p>
         ${svg}
         <div class="legend">

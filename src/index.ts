@@ -44,18 +44,50 @@ export default {
             return renderHome();
         }
 
-        if (path === "/c") {
-            return renderChart(url);
-        }
+        if (path === "/c" || path === "/og") {
+            const cleanupResponse = handleUrlCleanup(url);
+            if (cleanupResponse) return cleanupResponse;
 
-        if (path === "/og") {
-            await ensureWasm();
-            return renderOGImage(url);
+            if (path === "/c") {
+                return renderChart(url);
+            }
+
+            if (path === "/og") {
+                await ensureWasm();
+                return renderOGImage(url);
+            }
         }
 
         return new Response("Not Found", { status: 404 });
     },
 };
+
+function handleUrlCleanup(url: URL): Response | null {
+    const params = url.searchParams;
+    const orderStr = params.get('order') || "";
+    const order = orderStr ? orderStr.split(",") : [];
+
+    // Collect allowed parameters: 'order', 'theme', and any ID in 'order'
+    const allowed = new Set(['order', 'theme', ...order]);
+    let needsRedirect = false;
+    const cleanParams = new URLSearchParams();
+
+    for (const [key, value] of params.entries()) {
+        if (allowed.has(key)) {
+            cleanParams.append(key, value);
+        } else {
+            needsRedirect = true;
+        }
+    }
+
+    if (needsRedirect) {
+        const cleanUrl = new URL(url.pathname, url.origin);
+        cleanUrl.search = cleanParams.toString();
+        return Response.redirect(cleanUrl.toString(), 301);
+    }
+
+    return null;
+}
 
 function renderHome(): Response {
     const partyData = PARTIES.map(p => ({ id: p.id, text: `${p.number}. ${p.name}` }));
@@ -69,30 +101,39 @@ function renderHome(): Response {
     <title>สร้างคำทำนายเลือกตั้ง 2569 - Election Flare</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; margin: 0; padding: 2rem; display: flex; flex-direction: column; align-items: center; color: #1e293b; }
-        .container { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); max-width: 650px; width: 100%; }
-        h1 { margin-bottom: 2rem; text-align: center; font-size: 1.5rem; color: #0f172a; }
-        .row { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; padding: 0.75rem; background: #f1f5f9; border-radius: 8px; position: relative; }
+        body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; margin: 0; padding: 1rem; display: flex; flex-direction: column; align-items: center; color: #1e293b; }
+        .container { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); max-width: 650px; width: 100%; box-sizing: border-box; }
+        h1 { margin-bottom: 2rem; text-align: center; font-size: 1.25rem; color: #0f172a; }
+        .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; padding: 0.75rem; background: #f1f5f9; border-radius: 8px; position: relative; }
         
         /* Custom Searchable Select */
-        .search-select { flex: 2; position: relative; }
-        .search-input { width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; box-sizing: border-box; }
+        .search-select { flex: 1 1 100%; position: relative; min-width: 0; }
+        .search-input { width: 100%; padding: 0.75rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; box-sizing: border-box; font-size: 1rem; }
         .options-list { 
             position: absolute; top: 100%; left: 0; right: 0; background: white; 
-            border: 1px solid #cbd5e1; border-radius: 6px; max-height: 200px; 
-            overflow-y: auto; z-index: 10; display: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid #cbd5e1; border-radius: 6px; max-height: 250px; 
+            overflow-y: auto; z-index: 10; display: none; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
         }
-        .option-item { padding: 0.5rem 0.75rem; cursor: pointer; font-size: 0.9rem; }
+        .option-item { padding: 0.75rem; cursor: pointer; font-size: 1rem; border-bottom: 1px solid #f1f5f9; }
+        .option-item:last-child { border-bottom: none; }
         .option-item:hover { background: #f1f5f9; }
         .option-item.selected { background: #e2e8f0; font-weight: 600; }
         
-        input[type="number"] { flex: 1; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; }
-        .remove-btn { color: #ef4444; cursor: pointer; font-weight: 600; padding: 0.5rem; }
-        .add-btn { display: block; width: 100%; padding: 0.75rem; background: #f1f5f9; color: #475569; border: 2px dashed #cbd5e1; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+        input[type="number"] { flex: 1; padding: 0.75rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 1.1rem; text-align: center; min-width: 0; }
+        .remove-btn { color: #ef4444; cursor: pointer; font-weight: 600; padding: 0.75rem; font-size: 1.2rem; }
+        .add-btn { display: block; width: 100%; padding: 1rem; background: #f1f5f9; color: #475569; border: 2px dashed #cbd5e1; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 1rem; font-size: 1rem; }
         .add-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
-        .submit-btn { display: block; width: 100%; padding: 1rem; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 2.5rem; transition: background 0.2s; }
+        .submit-btn { display: block; width: 100%; padding: 1.25rem; background: #2563eb; color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 2.5rem; transition: background 0.2s; }
         .submit-btn:hover { background: #1d4ed8; }
         .total-display { margin-top: 1.5rem; font-weight: 600; color: #64748b; text-align: right; }
+
+        @media (min-width: 640px) {
+            body { padding: 2rem; }
+            .container { padding: 2.5rem; }
+            h1 { font-size: 1.5rem; }
+            .search-select { flex: 2; }
+            input[type="number"] { flex: 1; width: 80px; }
+        }
     </style>
 </head>
 <body>
@@ -180,13 +221,15 @@ function renderHome(): Response {
             newRow.appendChild(searchSelect);
             
             newRow.innerHTML += \`
-                <input type="number" class="seats-input" value="0" min="0" required placeholder="ที่นั่ง">
+                <input type="number" class="seats-input" inputmode="numeric" pattern="[0-9]*" value="0" min="0" required placeholder="ที่นั่ง">
                 <span class="remove-btn" onclick="this.parentElement.remove(); updateOrder();">✕</span>
             \`;
             
             // If we innerHTML += we lose the searchSelect element, so let's do it properly
             const seatsInput = document.createElement('input');
             seatsInput.type = 'number';
+            seatsInput.inputMode = 'numeric';
+            seatsInput.pattern = '[0-9]*';
             seatsInput.className = 'seats-input';
             seatsInput.value = '0';
             seatsInput.min = '0';

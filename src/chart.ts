@@ -12,25 +12,32 @@ export function renderParliamentaryChart(data: ChartData[], includeLegend = fals
     let svgHeight = 310;
     let centerX = 260;
     let centerY = 280;
+    let seatDotRadius = 4.2;
+
+    // Scale radii depending on mode
+    let radii = [100, 115, 130, 145, 160, 175, 190, 205, 220, 235];
 
     if (includeLegend) {
         svgWidth = 1200;
         svgHeight = 630;
         centerX = 600;
-        centerY = 380;
+        centerY = 480;
+        seatDotRadius = 7.2;
+        // Scale radii for larger canvas
+        radii = [180, 205, 230, 255, 280, 305, 330, 355, 380, 405];
     }
 
     const rows = [
-        { radius: 100, seats: 30 },
-        { radius: 115, seats: 34 },
-        { radius: 130, seats: 39 },
-        { radius: 145, seats: 43 },
-        { radius: 160, seats: 48 },
-        { radius: 175, seats: 52 },
-        { radius: 190, seats: 57 },
-        { radius: 205, seats: 61 },
-        { radius: 220, seats: 66 },
-        { radius: 235, seats: 70 },
+        { radius: radii[0], seats: 30 },
+        { radius: radii[1], seats: 34 },
+        { radius: radii[2], seats: 39 },
+        { radius: radii[3], seats: 43 },
+        { radius: radii[4], seats: 48 },
+        { radius: radii[5], seats: 52 },
+        { radius: radii[6], seats: 57 },
+        { radius: radii[7], seats: 61 },
+        { radius: radii[8], seats: 66 },
+        { radius: radii[9], seats: 70 },
     ];
 
     // Recalculate seats to exactly 500 if the predefined ones don't match
@@ -78,7 +85,7 @@ export function renderParliamentaryChart(data: ChartData[], includeLegend = fals
 
     allSeats.forEach((seat, idx) => {
         const color = seatColors[idx] || "#040506ff";
-        seatElements += `      <circle cx="${seat.x}" cy="${seat.y}" r="4.2" fill="${color}" />\n`;
+        seatElements += `      <circle cx="${seat.x}" cy="${seat.y}" r="${seatDotRadius}" fill="${color}" />\n`;
     });
 
     let legendElements = "";
@@ -97,7 +104,7 @@ export function renderParliamentaryChart(data: ChartData[], includeLegend = fals
     }
     if (includeLegend) {
         const legendXStart = 100;
-        const legendYStart = 450;
+        const legendYStart = 540;
         const colWidth = 260;
         const rowHeight = 40;
         const maxCols = 4;

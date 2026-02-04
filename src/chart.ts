@@ -197,6 +197,13 @@ export function renderFullPage(title: string, svg: string, description: string, 
         p.desc { color: #64748b; margin-bottom: 0; font-size: 0.95rem; }
         .btn { display: inline-block; margin-top: 2rem; background: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 0.9rem; font-weight: 600; transition: background 0.2s; }
         .btn:hover { background: #1d4ed8; }
+        .share-buttons { margin-top: 2rem; display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+        .share-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; text-decoration: none; color: white; transition: opacity 0.2s; }
+        .share-btn:hover { opacity: 0.9; }
+        .share-btn.x { background: #000000; }
+        .share-btn.threads { background: #000000; }
+        .share-btn.facebook { background: #1877F2; }
+        .share-btn svg { width: 20px; height: 20px; fill: currentColor; }
     </style>
 </head>
 <body>
@@ -207,6 +214,19 @@ export function renderFullPage(title: string, svg: string, description: string, 
         <div class="legend">
             ${legendItems}
         </div>
+
+        <div class="share-buttons">
+            <a href="https://x.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}" target="_blank" class="share-btn x" title="Share on X">
+                <svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="https://www.threads.net/intent/post?text=${encodeURIComponent(title + ' ' + url)}" target="_blank" class="share-btn threads" title="Share on Threads">
+                <svg viewBox="0 0 24 24"><path d="M12 24c-6.617 0-12-5.383-12-12s5.383-12 12-12 12 5.383 12 12-5.383 12-12 12zm0-22c-5.514 0-10 4.486-10 10s4.486 10 10 10 10-4.486 10-10-4.486-10-10-10zm0 15c-2.757 0-5-2.243-5-5s2.243-5 5-5 5 2.243 5 5-2.243 5-5 5zm0-8c-1.654 0-3 1.346-3 3s1.346 3 3 3 3-1.346 3-3-1.346-3-3-3z"/></svg>
+            </a>
+            <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" class="share-btn facebook" title="Share on Facebook">
+                <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-0.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+        </div>
+
         <div style="margin-top: 1rem;">
             <a href="/" class="btn">สร้างคำทำนายใหม่</a>
         </div>
